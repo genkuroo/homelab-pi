@@ -174,6 +174,7 @@ public hostnames, all pointing at `http://caddy:80`:
 | `fitness` | fitness-dashboard demo |
 | `dnd` | D&D campaign tracker |
 | `fantasy` | trade analyzer (basic auth) |
+| `ci` | jenkins-ci-demo build page (deployed by Jenkins) |
 
 Caddy routes by `Host` header, so the apex entry is what makes
 `https://${DOMAIN}` reach the launcher rather than the catch-all 404.
