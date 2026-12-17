@@ -121,6 +121,22 @@ services:
       - dnd_staging_data:/data
     networks: [edge]
 
+  # Build-info page for jenkins-ci-demo: shows which commit and Jenkins build
+  # is live. Deployed only by the Jenkins pipeline on the Pi 500, through
+  # scripts/deploy-ci-demo.sh, which sets the three CI_DEMO_* values below so
+  # they get baked into the image. Holds no data at all, so it is simply public.
+  # Built from the jenkins-ci-demo checkout; a plain `up -d` (e.g. on a fresh
+  # machine) builds it with "unknown" until the pipeline's first deploy.
+  ci-demo:
+    build:
+      context: ../jenkins-ci-demo
+      args:
+        GIT_COMMIT: ${CI_DEMO_GIT_COMMIT:-unknown}
+        BUILD_NUMBER: ${CI_DEMO_BUILD_NUMBER:-}
+        BUILT_AT: ${CI_DEMO_BUILT_AT:-unknown}
+    restart: unless-stopped
+    networks: [edge]
+
   # ---------------------------------------------------------------------
   # Private — real data, reachable only over Tailscale
   # ---------------------------------------------------------------------

@@ -103,6 +103,16 @@ http://dnd-staging.{$DOMAIN} {
 	}
 }
 
+# ci.{$DOMAIN} — jenkins-ci-demo's build-info page: which commit and Jenkins
+# build is live right now. Only the pipeline deploys it. No data, no login.
+http://ci.{$DOMAIN} {
+	encode gzip
+	import homelink
+	reverse_proxy ci-demo:8080 {
+		import proxyhdr
+	}
+}
+
 # fantasy.{$DOMAIN} — the trade analyzer.
 #
 # The only public site behind a password. It shows real rosters and the real
