@@ -134,7 +134,7 @@ caddy/Dockerfile       stock Caddy + the replace-response module
 caddy/site/index.html  the static launcher served at the apex domain
 systemd/               timers replacing the old launchd plists + backups
 scripts/bootstrap.sh   one-time Pi setup, idempotent
-scripts/backup.sh      nightly consistent SQLite snapshots
+scripts/backup.sh      nightly consistent SQLite snapshots + the stock watchlist
 ```
 
 ## The launcher

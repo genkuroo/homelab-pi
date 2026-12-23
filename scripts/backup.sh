@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nightly backup of every SQLite database in the stack.
+# Nightly backup of every SQLite database in the stack, plus the stock watchlist.
 #
 # Why not just `cp` the .db files: SQLite writes are not atomic at the file
 # level. Copying a database while the web app is mid-write can capture a
@@ -92,8 +92,26 @@ with tempfile.TemporaryDirectory() as snap, tarfile.open('/tmp/_dnd.tar.gz', 'w:
 	echo "backed up dnd -> $DEST/dnd-${STAMP}.tar.gz"
 fi
 
+# The stock watchlist (which tickers to track) is a small JSON file beside the
+# database, and the dashboard can't load without it. It's parsed before it's
+# saved, so a cut-off or broken file never passes for a good backup. If that
+# check fails, the script stops here, on purpose: everything above is already
+# backed up, the failed unit turns the health check red, and skipping the prune
+# below keeps the older good copies from ageing out. Restore: copy it back into
+# the volume as tickers.json.
+if docker compose ps --status running --services | grep -qx stock; then
+	watchlist="$(docker compose exec -T stock python -c "
+import json, sys
+raw = open('/data/tickers.json').read()
+json.loads(raw)['tickers']  # raises, and so fails the backup, if broken
+sys.stdout.write(raw)
+")"
+	printf '%s' "$watchlist" >"$DEST/tickers-${STAMP}.json"
+	echo "backed up stock watchlist -> $DEST/tickers-${STAMP}.json"
+fi
+
 # Prune old backups. Deletes only files this script's naming scheme produces.
-find "$DEST" -maxdepth 1 -type f \( -name '*.db.gz' -o -name 'dnd-*.tar.gz' \) \
+find "$DEST" -maxdepth 1 -type f \( -name '*.db.gz' -o -name 'dnd-*.tar.gz' -o -name 'tickers-*.json' \) \
 	-mtime "+${KEEP_DAYS}" -print -delete
 
 echo "backup complete: $(date -Is)"
