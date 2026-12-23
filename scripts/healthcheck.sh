@@ -342,4 +342,22 @@ ${DETAIL}"
 fi
 printf '%s' "$CUR_FINGERPRINT" > "$STATE_FILE" 2>/dev/null || true
 
+# ---------------------------------------------------------------------------
+# 10. Tell healthchecks.io this Pi is alive (a dead man's switch).
+#
+# Everything above runs ON the Pi, so none of it can report the Pi being off,
+# frozen or offline. healthchecks.io alerts when these pings STOP.
+#
+# Pings even when checks failed, on purpose: Discord already covers those. If
+# a broken app turned this check red too, it would already be red when the Pi
+# died, and that outage would raise no new alert.
+#
+# HEALTHCHECK_URL is optional -- unset, this does nothing. A failed ping never
+# changes the exit code.
+# ---------------------------------------------------------------------------
+if [[ -n "${HEALTHCHECK_URL:-}" ]]; then
+	curl -fsS -m 10 --retry 3 -o /dev/null "$HEALTHCHECK_URL" 2>/dev/null \
+		|| echo "note: healthchecks.io ping failed to send" >&2
+fi
+
 exit "$STATUS"
